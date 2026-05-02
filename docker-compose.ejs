@@ -1,0 +1,44 @@
+version: '3.7'
+
+networks:
+  <%= network.name %>:
+    name: <%= network.name %>
+
+services:
+  # --- Fabric-X Arma Orderer ---
+<% orderers.forEach(function(orderer) { %>
+  <%= orderer.name %>:
+    image: hyperledger/fabric-orderer:latest
+    environment:
+      - FABRIC_LOGGING_SPEC=INFO
+      - ORDERER_GENERAL_LISTENPORT=<%= orderer.port %>
+    ports:
+      - "<%= orderer.port %>:<%= orderer.port %>"
+    networks:
+      - <%= network.name %>
+<% }); %>
+
+  # --- Fabric-X Decomposed Peer Services ---
+<% peers.forEach(function(peer) { %>
+  <%= peer.name %>-committer:
+    image: hyperledger/fabric-peer:latest
+    environment:
+      - CORE_PEER_ID=<%= peer.name %>-committer
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:<%= peer.ports.committer %>
+      - FABRIC_X_ROLE=committer
+    ports:
+      - "<%= peer.ports.committer %>:<%= peer.ports.committer %>"
+    networks:
+      - <%= network.name %>
+
+  <%= peer.name %>-endorser:
+    image: hyperledger/fabric-peer:latest
+    environment:
+      - CORE_PEER_ID=<%= peer.name %>-endorser
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:<%= peer.ports.endorser %>
+      - FABRIC_X_ROLE=endorser
+    ports:
+      - "<%= peer.ports.endorser %>:<%= peer.ports.endorser %>"
+    networks:
+      - <%= network.name %>
+<% }); %>

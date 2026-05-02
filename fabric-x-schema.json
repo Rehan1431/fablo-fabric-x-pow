@@ -1,0 +1,22 @@
+{
+  "network": {
+    "name": "fabric-x-dev",
+    "type": "fabric-x"
+  },
+  "orderers": [
+    {
+      "name": "arma-orderer",
+      "port": 7050
+    }
+  ],
+  "peers": [
+    {
+      "name": "peer0.org1",
+      "roles": ["committer", "endorser"],
+      "ports": {
+        "committer": 7051,
+        "endorser": 7052
+      }
+    }
+  ]
+}
